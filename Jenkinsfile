@@ -2,87 +2,44 @@
 pipeline {
     agent any
 
-    options {
-        timestamps()
-        buildDiscarder(logRotator(
-            numToKeepStr: '10'
-        ))
-        disableConcurrentBuilds()
-    }
-
-    environment {
-        APP_NAME = 'cicd-training'
-        ENVIRONMENT = 'dev'
-    }
-
-    parameters {
-        choice(
-            name: 'DEPLOY_ENV',
-            choices: ['dev', 'qa', 'prod'],
-            description: 'Select deployment environment'
-        )
-
-        booleanParam(
-            name: 'RUN_TESTS',
-            defaultValue: true,
-            description: 'Run automated tests?'
-        )
-    }
-
     stages {
-
-        stage('Initialize') {
-            steps {
-                echo "Application: ${APP_NAME}"
-                echo "Selected environment: ${params.DEPLOY_ENV}"
-                echo "Build number: ${BUILD_NUMBER}"
-            }
-        }
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code'
                 checkout scm
             }
         }
 
-        stage('Build') {
+        stage('Install Dependencies') {
             steps {
-                echo 'Building application'
-                echo 'Build completed successfully'
+                sh 'python3 -m pip install -r requirements.txt'
             }
         }
 
-        stage('Test') {
-            when {
-                expression {
-                    return params.RUN_TESTS
-                }
-            }
+        stage('Run Tests') {
             steps {
-                echo 'Executing automated tests'
-                echo 'All tests passed'
+                sh 'python3 -m pytest -v --junitxml=test-results.xml'
             }
         }
 
-        stage('Deployment Preparation') {
+        stage('Publish Test Results') {
             steps {
-                echo "Preparing deployment for ${params.DEPLOY_ENV}"
+                junit 'test-results.xml'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'All automated tests passed!'
         }
 
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo 'Testing failed. Investigate the test results.'
         }
 
         always {
-            echo 'Pipeline execution finished.'
+            echo 'Testing pipeline finished.'
         }
     }
 }
