@@ -1,7 +1,7 @@
 
 pipeline {
     agent {
-        "jenkins-python-agent"
+        label 'python-agent'
     }
 
     stages {
