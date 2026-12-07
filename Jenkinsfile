@@ -1,6 +1,8 @@
 
 pipeline {
-    agent any
+    agent {
+        "jenkins-python-agent"
+    }
 
     stages {
 
