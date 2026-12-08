@@ -12,15 +12,35 @@ pipeline {
             }
         }
 
+        stage('Check Python') {
+            steps {
+                sh 'python3 --version'
+                sh 'python3 -m pip --version'
+            }
+        }
+
+        stage('Create Virtual Environment') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/python -m pip install --upgrade pip
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
-                sh 'python3 -m pip install -r requirements.txt'
+                sh '''
+                    .venv/bin/python -m pip install -r requirements.txt
+                '''
             }
         }
 
         stage('Run Tests') {
             steps {
-                sh 'python3 -m pytest -v --junitxml=test-results.xml'
+                sh '''
+                    .venv/bin/python -m pytest -v --junitxml=test-results.xml
+                '''
             }
         }
 
